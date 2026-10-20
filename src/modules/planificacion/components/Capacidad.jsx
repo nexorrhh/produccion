@@ -127,6 +127,14 @@ export function Capacidad({ empleados, mapaClasif, resolverJornada, ausentismo, 
         </div>
       </div>
 
+      {aplicarAusentismo && (
+        <p className="pf-leyenda">
+          <b>Número grande:</b> horas disponibles (lo que se espera trabajar, descontando el ausentismo histórico de cada
+          puesto). <span className="pf-gris">Número chico:</span> horas teóricas (jornada × días hábiles, si nadie
+          faltara).
+        </p>
+      )}
+
       <div className="pf-tabla-scroll">
         <table className="pf-tabla pf-tabla-matriz">
           <thead>
@@ -163,7 +171,7 @@ export function Capacidad({ empleados, mapaClasif, resolverJornada, ausentismo, 
                   {f.porMes.map((m, i) => (
                     <td key={i} className={columnas[i].periodo === actual ? 'pf-col-actual' : ''}>
                       <b>{fmtHs(m.disponibles)}</b>
-                      {aplicarAusentismo && <span className="pf-celda-sub">{fmtHs(m.teoricas)} teór.</span>}
+                      {aplicarAusentismo && <span className="pf-celda-sub">de {fmtHs(m.teoricas)} teóricas</span>}
                     </td>
                   ))}
                 </tr>
@@ -194,7 +202,7 @@ export function Capacidad({ empleados, mapaClasif, resolverJornada, ausentismo, 
               {totales.map((t, i) => (
                 <td key={i}>
                   <b>{fmtHs(t.disponibles)}</b>
-                  {aplicarAusentismo && <span className="pf-celda-sub">{fmtHs(t.teoricas)} teór.</span>}
+                  {aplicarAusentismo && <span className="pf-celda-sub">de {fmtHs(t.teoricas)} teóricas</span>}
                 </td>
               ))}
             </tr>
