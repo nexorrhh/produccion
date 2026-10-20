@@ -1,0 +1,445 @@
+/* Autocontenido a propósito (mismo criterio que el resto de los módulos). */
+
+.pf-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.pf-tabs > button {
+  padding: 9px 16px;
+  border: none;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.pf-tabs > button:hover {
+  color: var(--text);
+}
+.pf-tabs > button.active {
+  color: var(--com);
+  border-bottom-color: var(--com);
+}
+
+.pf-error {
+  background: var(--red-bg);
+  border: 1px solid var(--cim-border);
+  color: var(--red);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+.pf-aviso-config {
+  margin-bottom: 14px;
+}
+.pf-vacio {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text2);
+  font-size: 13px;
+}
+.pf-gris {
+  color: var(--text3);
+  font-size: 12px;
+}
+.pf-texto-rojo {
+  color: var(--red);
+  font-weight: 600;
+}
+.pf-nota {
+  font-size: 11.5px;
+  color: var(--text3);
+  margin-top: 12px;
+}
+
+/* Filtros */
+.pf-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.pf-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.pf-select,
+.pf-input {
+  padding: 8px 10px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  font-size: 13px;
+  background: var(--surface);
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.pf-input {
+  min-width: 260px;
+}
+.pf-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  padding-bottom: 8px;
+}
+.pf-pills {
+  display: flex;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.pf-pills button {
+  padding: 8px 13px;
+  border: none;
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text2);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.pf-pills button.active {
+  background: var(--com);
+  color: #fff;
+}
+
+/* KPIs */
+.pf-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.pf-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  font: inherit;
+}
+.pf-kpi b {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text);
+}
+.pf-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.pf-kpi-sub {
+  font-size: 11.5px;
+  color: var(--text3);
+}
+.pf-kpi-destacado {
+  border-color: var(--com-border);
+  background: var(--com-bg);
+}
+.pf-kpi-destacado b {
+  color: var(--com);
+}
+.pf-kpi-alerta {
+  border-color: #fcd34d;
+  background: var(--amber-bg);
+  cursor: pointer;
+}
+.pf-kpi-alerta b {
+  color: var(--amber);
+}
+.pf-kpi-alerta:hover {
+  box-shadow: var(--shadow);
+}
+
+/* Secciones */
+.pf-seccion {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+.pf-seccion-titulo {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.pf-seccion-sub {
+  font-size: 12.5px;
+  color: var(--text2);
+  margin-bottom: 12px;
+}
+
+/* Tablas */
+.pf-tabla-scroll {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.pf-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.pf-tabla th {
+  text-align: left;
+  padding: 9px 12px;
+  color: var(--text2);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-soft);
+  white-space: nowrap;
+}
+.pf-tabla td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.pf-tabla-matriz th:not(:first-child),
+.pf-tabla-matriz td:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+.pf-col-actual {
+  background: rgba(37, 99, 235, 0.04);
+}
+.pf-fila-dias td {
+  font-size: 12px;
+  color: var(--text2);
+  background: var(--bg-soft);
+  cursor: help;
+}
+.pf-feriado-marca {
+  display: block;
+  font-size: 10px;
+  color: var(--amber);
+  font-weight: 700;
+}
+.pf-celda-sub {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text3);
+}
+.pf-fila-clic {
+  cursor: pointer;
+}
+.pf-fila-clic:hover {
+  background: var(--bg-soft);
+}
+.pf-chevron {
+  display: inline-block;
+  width: 14px;
+  color: var(--text3);
+  transition: transform 0.15s ease;
+}
+.pf-chevron.abierto {
+  transform: rotate(90deg);
+}
+.pf-fila-detalle > td {
+  background: var(--bg-soft);
+  padding: 10px 16px 12px 30px;
+}
+.pf-fila-total td {
+  font-weight: 700;
+  border-top: 2px solid var(--border2);
+  border-bottom: none;
+}
+.pf-tabla-interna {
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.pf-fila-sin-asignar td {
+  background: var(--amber-bg);
+}
+
+/* Personas dentro de un puesto */
+.pf-personas {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 4px 18px;
+}
+.pf-personas li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 3px 0;
+}
+.pf-personas li > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Chips */
+.pf-chip-estimada,
+.pf-chip-cuello,
+.pf-chip-excedido,
+.pf-chip-empresa {
+  display: inline-flex;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 20px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.pf-chip-estimada {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+.pf-chip-cuello {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.pf-chip-excedido {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.pf-chip-empresa {
+  background: var(--com-bg);
+  color: var(--com);
+}
+
+/* Barras */
+.pf-barra-celda {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+}
+.pf-barra-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--bg-soft);
+  overflow: hidden;
+}
+.pf-barra-fill {
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #f59e0b, #dc2626);
+}
+.pf-barra-avance {
+  background: linear-gradient(90deg, #0ea5e9, #2563eb);
+}
+.pf-barra-celda span {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  min-width: 56px;
+  text-align: right;
+}
+
+/* Calendario */
+.pf-form-feriado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+}
+.pf-meses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.pf-mes-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+.pf-mes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.pf-mes-habiles {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--com);
+  background: var(--com-bg);
+  border-radius: 20px;
+  padding: 2px 9px;
+}
+.pf-mes-vacio {
+  padding: 4px 0;
+}
+.pf-mes-feriados {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pf-mes-feriados li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12px;
+}
+.pf-feriado-fecha {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pf-feriado-desc {
+  color: var(--text2);
+}
+.pf-feriado-finde {
+  opacity: 0.6;
+}
+.pf-btn-quitar {
+  border: none;
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 4px;
+}
+.pf-btn-quitar:hover {
+  color: var(--red);
+}
+
+@media (max-width: 900px) {
+  .pf-filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pf-input {
+    min-width: 0;
+  }
+}

@@ -4,6 +4,7 @@ import { PolivalenciaPage } from '../modules/polivalencia/PolivalenciaPage'
 import { AuditoriaPage } from '../modules/auditoria/AuditoriaPage'
 import { PlantelPage } from '../modules/plantel/PlantelPage'
 import { HorasPresentismoPage } from '../modules/horas-presentismo/HorasPresentismoPage'
+import { PlanificacionPage } from '../modules/planificacion/PlanificacionPage'
 
 // Registro central de módulos habilitados. Agregar o sacar un módulo del
 // panel es agregar/sacar una entrada acá — no hay que tocar Sidebar,
@@ -46,6 +47,17 @@ export const moduleRegistry = [
     // Uso de cimomet-v2 por otros sectores (Fabricación/Calidad/etc.) — no
     // le sirve a un supervisor de planta de Operativos, solo a Javier/Valentín.
     roles: ['gerente_produccion', 'admin_sistema'],
+    grupo: 'produccion',
+  },
+  {
+    key: 'planificacion',
+    label: 'Planificación',
+    path: '/planificacion',
+    element: <PlanificacionPage />,
+    // Capacidad de horas por puesto y cruce contra lo pendiente de las OTs.
+    // Como el resto, la visibilidad real se define por perfil en
+    // Configuración; esto es solo el fallback para quien no tiene perfil.
+    roles: ['gerente_produccion', 'admin_sistema', 'superadmin'],
     grupo: 'produccion',
   },
   {
