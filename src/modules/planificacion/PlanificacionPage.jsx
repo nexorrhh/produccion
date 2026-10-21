@@ -70,6 +70,8 @@ export function PlanificacionPage() {
               mapaClasif={datos.mapaClasif}
               resolverJornada={datos.resolverJornada}
               ausentismo={datos.ausentismo}
+              real={datos.real}
+              ultimaFechaHoras={datos.ultimaFechaHoras}
               feriados={datos.feriados}
               feriadosSet={datos.feriadosSet}
             />

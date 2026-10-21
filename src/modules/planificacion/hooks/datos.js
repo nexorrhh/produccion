@@ -3,23 +3,33 @@ import { cimometV2 } from '../../../app/cimometV2Client'
 import { fetchTodasLasFilas } from '../lib/fetchPaginado'
 import { normPuesto } from '../lib/puestos'
 import { isoDia, periodoActual, sumarMeses } from '../lib/calendario'
-
-// Ventana para deducir la jornada de cada persona y meses cerrados para el
-// ausentismo histórico. Son ventanas de cálculo, no valores de negocio.
-const SEMANAS_JORNADA = 8
-const MESES_AUSENTISMO = 3
+import { SEMANAS_JORNADA, MESES_HISTORICOS } from '../lib/ventanas'
 
 // ── Legajos Cimomet/Comoing (solo lectura) ──────────────────────────────
 
+// Todos, activos e inactivos: los activos dan la capacidad; los inactivos
+// hacen falta para ubicar en su puesto las horas reales de meses pasados.
 export async function cargarEmpleados() {
+  return fetchTodasLasFilas((a, b) =>
+    supabase
+      .from('empleados')
+      .select('legajo,empresa,apellido_y_nombre,desc_puesto,activo')
+      .order('apellido_y_nombre')
+      .order('legajo')
+      .range(a, b)
+  )
+}
+
+// Último día que trajo la sincronización de Tango: hasta ahí el mes en
+// curso es real, y desde el día siguiente se proyecta.
+export async function cargarUltimaFechaHoras() {
   const { data, error } = await supabase
-    .from('empleados')
-    .select('legajo,empresa,apellido_y_nombre,desc_puesto')
-    .eq('activo', true)
-    .order('apellido_y_nombre')
-    .limit(2000)
+    .from('rrhh_horas_detalle')
+    .select('fecha')
+    .order('fecha', { ascending: false })
+    .limit(1)
   if (error) throw error
-  return data || []
+  return data?.[0]?.fecha || null
 }
 
 export async function cargarClasificacion() {
@@ -44,15 +54,16 @@ export async function cargarDetalleJornadas() {
   )
 }
 
-// `periodo` en rrhh_horas_mensual es una columna date ('YYYY-MM-01'), no
-// texto 'YYYY-MM'.
+// Meses cerrados recientes + el mes en curso (parcial, hasta la última
+// sincronización). `periodo` en rrhh_horas_mensual es una columna date
+// ('YYYY-MM-01'), no texto 'YYYY-MM'.
 export async function cargarMensualReciente() {
   const actual = periodoActual()
-  const periodos = Array.from({ length: MESES_AUSENTISMO }, (_, i) => sumarMeses(actual, -(i + 1)) + '-01')
+  const periodos = Array.from({ length: MESES_HISTORICOS + 1 }, (_, i) => sumarMeses(actual, -i) + '-01')
   return fetchTodasLasFilas((a, b) =>
     supabase
       .from('rrhh_horas_mensual')
-      .select('legajo,empresa,periodo,hs_normales,hs_ausencias')
+      .select('legajo,empresa,periodo,hs_esperadas,hs_normales,hs_ausencias')
       .in('periodo', periodos)
       .order('id')
       .range(a, b)
