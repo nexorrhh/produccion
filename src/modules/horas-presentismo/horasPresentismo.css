@@ -282,6 +282,11 @@
   font-weight: 800;
   margin-top: 3px;
 }
+.hp-kpi-sub {
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 2px;
+}
 .hp-th-ordenable {
   cursor: pointer;
   user-select: none;

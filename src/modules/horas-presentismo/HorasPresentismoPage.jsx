@@ -84,6 +84,7 @@ export function HorasPresentismoPage() {
             ) : vista === 'indicadores' ? (
               <Indicadores
                 horasMensual={horasMensual}
+                horasDetalle={horasDetalle}
                 tardanzas={tardanzas}
                 ausentismoTipo={ausentismoTipo}
                 empleados={empleados}

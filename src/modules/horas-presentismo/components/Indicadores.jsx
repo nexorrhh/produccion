@@ -26,7 +26,7 @@ function SeccionIndicadores({ titulo, filas, kpis }) {
 
 // Mismas fórmulas y agrupación (Quincenales/Mensuales según
 // rrhh_puestos_config) que presentismo-indicadores.js de Tablero_RRHH.
-export function Indicadores({ horasMensual, tardanzas, ausentismoTipo, empleados, mapaClasif }) {
+export function Indicadores({ horasMensual, horasDetalle, tardanzas, ausentismoTipo, empleados, mapaClasif }) {
   const empleadosPorLegajo = useMemo(() => {
     const mapa = new Map()
     empleados.forEach((e) => mapa.set(e.empresa + '|' + e.legajo, e))
@@ -51,7 +51,10 @@ export function Indicadores({ horasMensual, tardanzas, ausentismoTipo, empleados
   const conTipo = useMemo(() => {
     return delPeriodo.map((f) => {
       const emp = empleadosPorLegajo.get(f.empresa + '|' + f.legajo)
-      return { ...f, _tipo: emp ? tipoPuesto(emp.desc_puesto, mapaClasif) : 'sin_asignar' }
+      // Quien tiene horas pero no está en el padrón se clasifica por el
+      // sector que trae Tango (igual que Tablero_RRHH) — si no, sus horas
+      // desaparecían de los totales del grupo.
+      return { ...f, _tipo: tipoPuesto(emp ? emp.desc_puesto : f.departamento, mapaClasif) }
     })
   }, [delPeriodo, empleadosPorLegajo, mapaClasif])
 
@@ -91,7 +94,7 @@ export function Indicadores({ horasMensual, tardanzas, ausentismoTipo, empleados
         const filasSeccion = conTipo.filter((f) => f._tipo === s.key)
         const legajosSeccion = new Set(filasSeccion.map((f) => f.empresa + '|' + f.legajo))
         const tardanzasSeccion = tardanzasDelPeriodo.filter((t) => legajosSeccion.has(t.empresa + '|' + t.legajo))
-        const kpis = calcularIndicadores(filasSeccion, tardanzasSeccion)
+        const kpis = calcularIndicadores(filasSeccion, tardanzasSeccion, horasDetalle)
         return <SeccionIndicadores key={s.key} titulo={s.label} filas={filasSeccion} kpis={kpis} />
       })}
 

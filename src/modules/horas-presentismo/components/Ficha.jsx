@@ -50,7 +50,8 @@ export function Ficha({ horasMensual, horasDetalle, horasOt, tardanzas, mapaCate
   const kpisIndividual = filaIndividual
     ? calcularIndicadores(
         [filaIndividual],
-        tardanzasDelPeriodo.filter((t) => t.empresa + '|' + t.legajo === legajoSel)
+        tardanzasDelPeriodo.filter((t) => t.empresa + '|' + t.legajo === legajoSel),
+        horasDetalle
       )
     : null
 
@@ -97,7 +98,7 @@ export function Ficha({ horasMensual, horasDetalle, horasOt, tardanzas, mapaCate
     () => tardanzasDelPeriodo.filter((t) => seleccionGrupo.has(t.empresa + '|' + t.legajo)),
     [tardanzasDelPeriodo, seleccionGrupo]
   )
-  const kpisGrupo = seleccionGrupo.size ? calcularIndicadores(filasGrupo, tardanzasGrupo) : null
+  const kpisGrupo = seleccionGrupo.size ? calcularIndicadores(filasGrupo, tardanzasGrupo, horasDetalle) : null
 
   if (!periodos.length) {
     return <div className="hp-vacio">No hay datos de horas mensuales cargados todavía.</div>
