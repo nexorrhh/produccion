@@ -11,9 +11,13 @@ export function ActionBar({
   citacionId,
   onAprobar,
   onRechazar,
+  puedeReenviar,
+  onReenviar,
 }) {
   const mostrarValidacion =
     puedeValidar && citacionId && (estadoValidacion === 'pendiente_validacion' || estadoValidacion === 'rechazada')
+  // Solo superadmin y solo con la citación ya validada (ver permisos.js)
+  const mostrarReenvio = puedeReenviar && citacionId && estadoValidacion === 'validada'
   return (
     <div className="op-action-bar">
       <div className="op-action-info">
@@ -57,6 +61,20 @@ export function ActionBar({
         </svg>
         Descargar PDF
       </button>
+      {mostrarReenvio && (
+        <button
+          className="btn"
+          onClick={onReenviar}
+          disabled={guardando}
+          title="Volver a mandar el mail con el listado guardado a los destinatarios activos"
+        >
+          <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="M22 6l-10 7L2 6" />
+          </svg>
+          {guardando ? 'Enviando…' : 'Reenviar mail'}
+        </button>
+      )}
       {mostrarValidacion && (
         <>
           <button className="btn btn-danger" onClick={onRechazar} disabled={guardando}>

@@ -31,7 +31,7 @@ export function VistaDia({ eventos, cargando }) {
               {evs.map((e) => (
                 <li key={e.id}>
                   <span className="aud-evento-hora">{horaCorta(e.fecha)}</span>
-                  <span className="aud-evento-autor">
+                  <span className={'aud-evento-autor' + (e.sinAsignar ? ' sin-asignar' : '')}>
                     {e.autorNombre || (e.autorRol ? `rol: ${e.autorRol}` : 'sin identificar')}
                   </span>
                   <span className="aud-evento-desc">
