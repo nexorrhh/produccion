@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ícono de la pestaña: Panel de Producción (fábrica) sobre verde azulado. -->
+  <rect width="512" height="512" rx="112" fill="#0d9488"/>
+  <path d="M88 408V240l100 60v-60l100 60v-60l100 60V116h44v292z" fill="#ffffff" stroke="#ffffff" stroke-width="12" stroke-linejoin="round"/>
+</svg>
