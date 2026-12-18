@@ -8,6 +8,10 @@ import { Toast } from '../../app/components/Toast'
 import { AnalisisOperativos } from './analisis/AnalisisOperativos'
 import { ValidacionOperativos } from './validacion/ValidacionOperativos'
 import { AvanceOperativo } from './avance/AvanceOperativo'
+import { ResumenAsistenciaModal } from './asistencia/components/ResumenAsistenciaModal'
+import { useHistorialAsistencia } from './asistencia/hooks/useHistorialAsistencia'
+import { asistenciaDe } from './asistencia/lib/clasificarAsistencia'
+import { ESTADOS_ASISTENCIA } from './asistencia/lib/reglasAsistencia'
 import { useOperativosData } from './hooks/useOperativosData'
 import { useCitacionDeFecha } from './hooks/useCitacionDeFecha'
 import { useOt } from './hooks/useOt'
@@ -37,6 +41,7 @@ export function OperativosPage() {
   const [toast, setToast] = useState(null)
   const [vistaPrincipal, setVistaPrincipal] = useState('citar')
   const [mostrarNotificaciones, setMostrarNotificaciones] = useState(false)
+  const [mostrarResumenAsistencia, setMostrarResumenAsistencia] = useState(false)
   // ots ya viene filtrada a "archivada = false" desde cimomet-v2 (useOt.js)
   const { ots: otsDisponibles } = useOt()
 
@@ -55,6 +60,9 @@ export function OperativosPage() {
     setTurno,
     setCampo,
   } = useCitacionDeFecha(fecha, empleados)
+  // Asistencia de cada persona en sus citaciones anteriores a esta fecha:
+  // se muestra al lado de cada nombre y en el resumen antes de aprobar.
+  const asistencia = useHistorialAsistencia(fecha)
 
   const dia = diaDeFecha(fecha)
   const tipo = tipoSugerido(fecha)
@@ -189,6 +197,34 @@ export function OperativosPage() {
       throw new Error(detalleErr)
     }
     return data?.enviados ?? 0
+  }
+
+  // Citados de la selección actual con su asistencia, para el resumen que
+  // se muestra antes de aprobar (críticos primero).
+  const citadosConAsistencia = useMemo(
+    () =>
+      Object.keys(seleccion)
+        .map((k) => {
+          const e = empleados.find((x) => key(x) === k)
+          return {
+            k,
+            nombre: e ? e.apellido_y_nombre : k,
+            puesto: e ? e.desc_puesto : null,
+            asistencia: asistenciaDe(asistencia.mapa, k),
+          }
+        })
+        .sort(
+          (a, b) =>
+            ESTADOS_ASISTENCIA[a.asistencia.estado].orden - ESTADOS_ASISTENCIA[b.asistencia.estado].orden ||
+            b.asistencia.ausencias - a.asistencia.ausencias ||
+            a.nombre.localeCompare(b.nombre)
+        ),
+    [seleccion, empleados, asistencia.mapa]
+  )
+
+  function handleConfirmarAprobacion() {
+    setMostrarResumenAsistencia(false)
+    handleAprobar()
   }
 
   // La aprobación (que la citación quede "validada") y el envío del mail
@@ -338,6 +374,17 @@ export function OperativosPage() {
 
       {mostrarNotificaciones && <NotificacionesModal onCerrar={() => setMostrarNotificaciones(false)} />}
 
+      {mostrarResumenAsistencia && (
+        <ResumenAsistenciaModal
+          fechaTexto={tipo + ' ' + fecha.split('-').reverse().join('/')}
+          personas={citadosConAsistencia}
+          cargando={asistencia.cargando}
+          error={asistencia.error}
+          onCancelar={() => setMostrarResumenAsistencia(false)}
+          onAprobar={handleConfirmarAprobacion}
+        />
+      )}
+
       {vistaEfectiva === 'analisis' ? (
         <AnalisisOperativos />
       ) : vistaEfectiva === 'validacion' ? (
@@ -377,6 +424,7 @@ export function OperativosPage() {
             empleados={empleados}
             mapaClasif={mapaClasif}
             cumplimiento={cumplimiento}
+            asistencia={asistencia}
             seleccion={seleccion}
             filtros={filtros}
             vista={vista}
@@ -397,7 +445,7 @@ export function OperativosPage() {
             puedeValidar={puedeValidar(user)}
             estadoValidacion={validacion.estado}
             citacionId={citacionId}
-            onAprobar={handleAprobar}
+            onAprobar={() => setMostrarResumenAsistencia(true)}
             puedeReenviar={puedeReenviarListado(user)}
             onReenviar={handleReenviar}
             onRechazar={handleRechazar}

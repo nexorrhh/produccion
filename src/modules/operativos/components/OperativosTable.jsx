@@ -2,6 +2,9 @@ import { key, norm, tipoPago } from '../lib/clasificacion'
 import { TIPOS_PUESTO } from '../lib/tiposPuesto'
 import { CumplimientoBarra } from './CumplimientoBarra'
 import { flechaOrden, ordenarFilas, useOrdenTabla } from '../../../app/lib/ordenarTabla'
+import { IndicadorAsistencia } from '../asistencia/components/IndicadorAsistencia'
+import { asistenciaDe } from '../asistencia/lib/clasificarAsistencia'
+import { REGLAS_ASISTENCIA } from '../asistencia/lib/reglasAsistencia'
 
 function valorOrden(e, campo) {
   if (campo === 'legajo') return e.legajo
@@ -13,6 +16,7 @@ export function OperativosTable({
   empleados,
   mapaClasif,
   cumplimiento,
+  asistencia,
   seleccion,
   filtros,
   vista,
@@ -42,7 +46,7 @@ export function OperativosTable({
           </thead>
           <tbody>
             <tr className="op-state-row">
-              <td colSpan={10}>Sin resultados</td>
+              <td colSpan={11}>Sin resultados</td>
             </tr>
           </tbody>
         </table>
@@ -79,6 +83,7 @@ export function OperativosTable({
               key={g.tipo}
               grupo={g}
               cumplimiento={cumplimiento}
+              asistencia={asistencia}
               seleccion={seleccion}
               otsDisponibles={otsDisponibles}
               onToggleCitar={onToggleCitar}
@@ -95,6 +100,7 @@ export function OperativosTable({
             key={g.tipo}
             grupo={g}
             cumplimiento={cumplimiento}
+            asistencia={asistencia}
             seleccion={seleccion}
             otsDisponibles={otsDisponibles}
             onToggleCitar={onToggleCitar}
@@ -119,6 +125,12 @@ function HeaderRow({ campo, direccion, onOrdenar }) {
       <th style={{ cursor: 'pointer' }} onClick={() => onOrdenar('apellido_y_nombre')}>
         Apellido y nombre{flechaOrden('apellido_y_nombre', campo, direccion)}
       </th>
+      <th
+        style={{ width: 170 }}
+        title={`Asistencia en sus últimas ${REGLAS_ASISTENCIA.ultimasCitaciones} citaciones, de la más vieja a la más reciente (✓ vino · ✕ faltó)`}
+      >
+        Últimas {REGLAS_ASISTENCIA.ultimasCitaciones}
+      </th>
       <th style={{ width: 90, cursor: 'pointer' }} onClick={() => onOrdenar('empresa')}>
         Empresa{flechaOrden('empresa', campo, direccion)}
       </th>
@@ -136,12 +148,12 @@ function HeaderRow({ campo, direccion, onOrdenar }) {
   )
 }
 
-function GroupRows({ grupo, cumplimiento, seleccion, otsDisponibles, onToggleCitar, onSetTurno, onSetCampo }) {
+function GroupRows({ grupo, cumplimiento, asistencia, seleccion, otsDisponibles, onToggleCitar, onSetTurno, onSetCampo }) {
   const citados = grupo.items.filter((e) => seleccion[key(e)]).length
   return (
     <>
       <tr className="op-group-row">
-        <td colSpan={10}>
+        <td colSpan={11}>
           <div className={'op-group-head ' + grupo.clase}>
             {grupo.titulo}
             <span className="g-count">{grupo.items.length}</span>
@@ -159,6 +171,7 @@ function GroupRows({ grupo, cumplimiento, seleccion, otsDisponibles, onToggleCit
           empleado={e}
           sel={seleccion[key(e)]}
           cumplimiento={cumplimiento[key(e)]}
+          asistencia={asistencia}
           otsDisponibles={otsDisponibles}
           onToggleCitar={onToggleCitar}
           onSetTurno={onSetTurno}
@@ -169,7 +182,7 @@ function GroupRows({ grupo, cumplimiento, seleccion, otsDisponibles, onToggleCit
   )
 }
 
-function FilaEmpleado({ empleado: e, sel, cumplimiento: cmp, otsDisponibles, onToggleCitar, onSetTurno, onSetCampo }) {
+function FilaEmpleado({ empleado: e, sel, cumplimiento: cmp, asistencia, otsDisponibles, onToggleCitar, onSetTurno, onSetCampo }) {
   const k = key(e)
   const cited = !!sel
 
@@ -197,6 +210,9 @@ function FilaEmpleado({ empleado: e, sel, cumplimiento: cmp, otsDisponibles, onT
         <span className="op-legajo-num">{e.legajo}</span>
       </td>
       <td className="op-nombre-main">{e.apellido_y_nombre}</td>
+      <td>
+        <IndicadorAsistencia asistencia={asistenciaDe(asistencia.mapa, k)} cargando={asistencia.cargando} />
+      </td>
       <td>
         {e.empresa === 'CIMOMET' ? (
           <span className="badge badge-cim">Cimomet</span>
@@ -261,7 +277,7 @@ function FilaEmpleado({ empleado: e, sel, cumplimiento: cmp, otsDisponibles, onT
 // cumplimiento — deshabilitados hasta tildar a la persona, igual que en
 // la tabla de escritorio), pero apiladas y con botones/checkboxes
 // grandes para tocar con el dedo en vez de columnas angostas.
-function GrupoTarjetas({ grupo, cumplimiento, seleccion, otsDisponibles, onToggleCitar, onSetTurno, onSetCampo }) {
+function GrupoTarjetas({ grupo, cumplimiento, asistencia, seleccion, otsDisponibles, onToggleCitar, onSetTurno, onSetCampo }) {
   const citados = grupo.items.filter((e) => seleccion[key(e)]).length
   return (
     <div className="op-card-grupo">
@@ -280,6 +296,7 @@ function GrupoTarjetas({ grupo, cumplimiento, seleccion, otsDisponibles, onToggl
           empleado={e}
           sel={seleccion[key(e)]}
           cumplimiento={cumplimiento[key(e)]}
+          asistencia={asistencia}
           otsDisponibles={otsDisponibles}
           onToggleCitar={onToggleCitar}
           onSetTurno={onSetTurno}
@@ -290,7 +307,7 @@ function GrupoTarjetas({ grupo, cumplimiento, seleccion, otsDisponibles, onToggl
   )
 }
 
-function TarjetaEmpleado({ empleado: e, sel, cumplimiento: cmp, otsDisponibles, onToggleCitar, onSetTurno, onSetCampo }) {
+function TarjetaEmpleado({ empleado: e, sel, cumplimiento: cmp, asistencia, otsDisponibles, onToggleCitar, onSetTurno, onSetCampo }) {
   const k = key(e)
   const cited = !!sel
 
@@ -323,6 +340,9 @@ function TarjetaEmpleado({ empleado: e, sel, cumplimiento: cmp, otsDisponibles, 
               <span className="badge badge-com">Co.mo.ing</span>
             )}
             <span className="badge op-badge-puesto">{e.desc_puesto || '—'}</span>
+          </div>
+          <div className="op-card-asistencia">
+            <IndicadorAsistencia asistencia={asistenciaDe(asistencia.mapa, k)} cargando={asistencia.cargando} />
           </div>
         </div>
       </label>
