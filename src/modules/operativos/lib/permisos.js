@@ -13,3 +13,10 @@ export function esVistaAdmin(user) {
 export function puedeValidar(user) {
   return esVistaAdmin(user)
 }
+
+// Reenviar el mail de una citación YA validada (cuando el envío automático
+// falló). Exclusivo de rol === 'superadmin' — mismo criterio que el módulo
+// Configuración: no se asigna por perfil.
+export function puedeReenviarListado(user) {
+  return user?.rol === 'superadmin'
+}

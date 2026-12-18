@@ -12,7 +12,11 @@
 //   'ninguno'-> no hay autor identificable en esta fuente
 
 export const SECTORES = [
-  { key: 'fabricacion', label: 'Fabricación' },
+  // Armado y Soldadura NO salen de FUENTES: los arma useProduccionDia.js
+  // (avances de avances_produccion + quién estaba asignado en
+  // `asignaciones`). Las keys coinciden a propósito con procesos.codigo.
+  { key: 'armado', label: 'Armado' },
+  { key: 'soldadura', label: 'Soldadura' },
   { key: 'calidad', label: 'Calidad' },
   { key: 'pintura', label: 'Pintura' },
   { key: 'ingenieria', label: 'Ingeniería' },
@@ -120,23 +124,6 @@ export const FUENTES = [
     descripcion: (r) => `Revisión ${r.numero ?? '?'}: ${r.estado || 'sin estado'}`,
   },
   {
-    // Confirmado (id, pieza_id, subpieza_id, proceso_id, porcentaje,
-    // fecha_inicio, actualizado_por, actualizado_en, version). Se usa
-    // actualizado_en (no fecha_inicio) como fecha del evento: fecha_inicio
-    // es una fecha de negocio que puede quedar fija, actualizado_en es
-    // cuándo se tocó la fila de verdad. proceso_id se resuelve con un join
-    // a procesos (no existe una columna "proceso" plana).
-    tabla: 'avances_produccion',
-    sector: 'fabricacion',
-    columnas: 'id, actualizado_en, actualizado_por, porcentaje, proceso:procesos(nombre)',
-    columnaFecha: 'actualizado_en',
-    autorTipo: 'fk',
-    columnaAutor: 'actualizado_por',
-    descripcion: (r) =>
-      [r.proceso?.nombre, r.porcentaje != null ? `${r.porcentaje}%` : null].filter(Boolean).join(' · ') ||
-      'Avance de producción',
-  },
-  {
     // Confirmado (id, ot_id, fecha, creado_por, observaciones, activo).
     tabla: 'despachos',
     sector: 'despacho',
@@ -214,10 +201,9 @@ export const FUENTES_SOLO_CONTEO = [
   },
 ]
 
-// PENDIENTE DE MIGRACIÓN, NO SE CONSULTA TODAVÍA: avances_produccion_historial
-// (Armado/Soldadura por evento, sección 7 del documento de traspaso). Se
-// verificó contra la API real de Supabase (07/09) y la tabla NO EXISTE
-// todavía — devuelve PGRST205 "Could not find the table". Falta correr
-// fix_historial_avances_produccion.sql en el proyecto de cimomet-v2 antes
-// de poder sumar esta fuente. No se mockean datos de Armado/Soldadura en
-// su lugar.
+// avances_produccion (Armado/Soldadura) ya no está en FUENTES: lo lee
+// hooks/useProduccionDia.js, que además cruza cada avance con la persona
+// asignada (tabla `asignaciones`) para sacar kilos por persona. Ese hook usa
+// avances_produccion_historial si existe (verificado 25/11/2026: todavía NO
+// existe, PGRST205 — falta correr fix_historial_avances_produccion.sql en
+// cimomet-v2) y si no, cae al estado actual de avances_produccion.
