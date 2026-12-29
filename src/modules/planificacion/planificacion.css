@@ -482,3 +482,99 @@
     min-width: 0;
   }
 }
+
+/* ── Horas sin OT ───────────────────────────────────────────────────────── */
+.pf-hso {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.pf-hso-tabla td:not(:first-child),
+.pf-hso-tabla th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+.pf-hso-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pf-hso-puesto {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.pf-hso-puesto summary {
+  display: grid;
+  grid-template-columns: 12px minmax(130px, 200px) 1fr auto 40px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  list-style: none;
+}
+.pf-hso-puesto summary::-webkit-details-marker {
+  display: none;
+}
+.pf-hso-puesto summary:focus-visible {
+  outline: 2px solid var(--com);
+  outline-offset: -2px;
+}
+.pf-hso-puesto summary .pf-gris {
+  text-align: right;
+}
+.pf-hso-caret {
+  color: var(--text3);
+  font-size: 11px;
+  transition: transform 0.15s;
+}
+.pf-hso-puesto[open] .pf-hso-caret {
+  transform: rotate(90deg);
+}
+.pf-hso-fill {
+  display: block;
+  background: #e07b39;
+}
+.pf-hso-detalle {
+  padding: 0 12px 12px;
+  border-top: 1px solid var(--border);
+}
+.pf-hso-sub {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text2);
+  margin: 10px 0 6px;
+}
+.pf-hso-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pf-hso-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-hso-caret {
+    transition: none;
+  }
+}
+@media (max-width: 700px) {
+  .pf-hso-puesto summary {
+    grid-template-columns: 12px 1fr auto;
+  }
+  .pf-hso-puesto summary .pf-barra-track,
+  .pf-hso-puesto summary .pf-gris {
+    display: none;
+  }
+}

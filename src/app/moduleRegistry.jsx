@@ -1,3 +1,4 @@
+import { InicioPage } from '../modules/inicio/InicioPage'
 import { OperativosPage } from '../modules/operativos/OperativosPage'
 import { BusquedaPersonalPage } from '../modules/busqueda-personal/BusquedaPersonalPage'
 import { PolivalenciaPage } from '../modules/polivalencia/PolivalenciaPage'
@@ -15,6 +16,16 @@ import { PlanificacionPage } from '../modules/planificacion/PlanificacionPage'
 // gestiona directamente el gerente de producción, 'rrhh' para lo que es
 // esencialmente consulta de datos de Recursos Humanos.
 export const moduleRegistry = [
+  {
+    key: 'inicio',
+    label: 'Inicio',
+    path: '/inicio',
+    element: <InicioPage />,
+    // Novedades del panel (chequeo del día, operativos, horas sin OT). Lo ven todos; adentro
+    // cada bloque se muestra según los demás módulos que tenga permitidos la persona.
+    // Primero del registro: es la pantalla a la que se entra al iniciar sesión.
+    grupo: 'general',
+  },
   {
     key: 'operativos',
     label: 'Gestión de Operativos',
@@ -83,6 +94,7 @@ export const moduleRegistry = [
 ]
 
 export const GRUPOS_MODULO = [
+  { key: 'general', label: 'General' },
   { key: 'produccion', label: 'Producción' },
   { key: 'rrhh', label: 'RRHH' },
 ]

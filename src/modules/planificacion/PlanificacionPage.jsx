@@ -4,6 +4,7 @@ import { Capacidad } from './components/Capacidad'
 import { CargaCapacidad } from './components/CargaCapacidad'
 import { Calendario } from './components/Calendario'
 import { Equivalencias } from './components/Equivalencias'
+import { HorasSinOT } from './components/HorasSinOT'
 import { Loader } from '../../app/components/Loader'
 import { Toast } from '../../app/components/Toast'
 import './planificacion.css'
@@ -13,6 +14,7 @@ const TABS = [
   { key: 'capacidad', label: 'Capacidad' },
   { key: 'calendario', label: 'Calendario' },
   { key: 'equivalencias', label: 'Equivalencias' },
+  { key: 'sin-ot', label: 'Horas sin OT' },
 ]
 
 // Planificación de horas: capacidad proyectada por puesto y mes (jornada
@@ -81,6 +83,17 @@ export function PlanificacionPage() {
               feriados={datos.feriados}
               feriadosSet={datos.feriadosSet}
               recargarFeriados={datos.recargarFeriados}
+              mostrarToast={mostrarToast}
+            />
+          )}
+          {vista === 'sin-ot' && (
+            <HorasSinOT
+              empleados={datos.empleados}
+              todosEmpleados={datos.todosEmpleados}
+              mapaClasif={datos.mapaClasif}
+              resolverJornada={datos.resolverJornada}
+              ausentismo={datos.ausentismo}
+              feriadosSet={datos.feriadosSet}
               mostrarToast={mostrarToast}
             />
           )}

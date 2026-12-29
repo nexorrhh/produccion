@@ -5,6 +5,7 @@ import { useModulosPermitidos } from '../auth/useModulosPermitidos'
 import './layout.css'
 
 const iconos = {
+  inicio: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h5v-6h4v6h5V10" /></>,
   operativos: <><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></>,
   'busqueda-personal': <><circle cx="10" cy="8" r="4" /><path d="M3 21c.7-4 3-6 7-6s6.3 2 7 6M17 8h5M19.5 5.5v5" /></>,
   polivalencia: <><path d="M4 5h16v14H4zM4 10h16M10 5v14" /></>,

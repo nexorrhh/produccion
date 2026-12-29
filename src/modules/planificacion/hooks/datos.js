@@ -3,7 +3,7 @@ import { cimometV2 } from '../../../app/cimometV2Client'
 import { fetchTodasLasFilas } from '../lib/fetchPaginado'
 import { normPuesto } from '../lib/puestos'
 import { isoDia, periodoActual, sumarMeses } from '../lib/calendario'
-import { SEMANAS_JORNADA, MESES_HISTORICOS } from '../lib/ventanas'
+import { SEMANAS_JORNADA, MESES_HISTORICOS, MESES_HORAS_SIN_OT } from '../lib/ventanas'
 
 // ── Legajos Cimomet/Comoing (solo lectura) ──────────────────────────────
 
@@ -104,6 +104,37 @@ export async function guardarEquivalencia({ operacion, puesto, externo }, usuari
     p_operacion: operacion,
     p_puesto: puesto || null,
     p_externo: !!externo,
+    p_usuario_id: usuario.id,
+  })
+  if (error) throw new Error(error.message)
+}
+
+// ── Horas sin OT ────────────────────────────────────────────────────────
+// Horas de Capataz (las carga Tablero_RRHH; acá solo se leen) de los
+// últimos meses.
+export async function cargarHorasOtRecientes() {
+  const desde = sumarMeses(periodoActual(), -(MESES_HORAS_SIN_OT - 1)) + '-01'
+  return fetchTodasLasFilas((a, b) =>
+    supabase
+      .from('horas_ot_detalle')
+      .select('periodo,legajo,empresa,nombre,operacion,ot,horas,anomalo')
+      .gte('periodo', desde)
+      .order('id')
+      .range(a, b)
+  )
+}
+
+// Puestos que no cargan OT: tabla compartida con Tablero_RRHH (migración 0019).
+export async function cargarPuestosSinOt() {
+  const { data, error } = await supabase.rpc('produccion_listar_puestos_sin_ot')
+  if (error) throw error
+  return data || []
+}
+
+export async function guardarPuestoSinOt(puesto, activo, usuario) {
+  const { error } = await supabase.rpc('produccion_guardar_puesto_sin_ot', {
+    p_puesto: puesto,
+    p_activo: activo,
     p_usuario_id: usuario.id,
   })
   if (error) throw new Error(error.message)

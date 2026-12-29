@@ -54,6 +54,7 @@ export function usePlanificacionDatos() {
     errorBloqueante,
     errorConfig,
     empleados,
+    todosEmpleados: todosEmpleados.data,
     mapaClasif: clasif.data,
     resolverJornada,
     ausentismo,
