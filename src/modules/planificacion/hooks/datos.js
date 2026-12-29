@@ -1,5 +1,4 @@
 import { supabase } from '../../../app/supabaseClient'
-import { cimometV2 } from '../../../app/cimometV2Client'
 import { fetchTodasLasFilas } from '../lib/fetchPaginado'
 import { normPuesto } from '../lib/puestos'
 import { isoDia, periodoActual, sumarMeses } from '../lib/calendario'
@@ -93,22 +92,6 @@ export async function borrarFeriado(fecha) {
   if (error) throw new Error(error.message)
 }
 
-export async function cargarEquivalencias() {
-  const { data, error } = await supabase.rpc('produccion_listar_equivalencias')
-  if (error) throw error
-  return data || []
-}
-
-export async function guardarEquivalencia({ operacion, puesto, externo }, usuario) {
-  const { error } = await supabase.rpc('produccion_guardar_equivalencia', {
-    p_operacion: operacion,
-    p_puesto: puesto || null,
-    p_externo: !!externo,
-    p_usuario_id: usuario.id,
-  })
-  if (error) throw new Error(error.message)
-}
-
 // ── Horas sin OT ────────────────────────────────────────────────────────
 // Horas de Capataz (las carga Tablero_RRHH; acá solo se leen) de los
 // últimos meses.
@@ -138,39 +121,4 @@ export async function guardarPuestoSinOt(puesto, activo, usuario) {
     p_usuario_id: usuario.id,
   })
   if (error) throw new Error(error.message)
-}
-
-// ── cimomet-v2 (SOLO LECTURA — nunca se escribe en esa base) ───────────
-// OTs vigentes = ni archivadas ni con el cuadro de horas archivado.
-
-export async function cargarCargaOts() {
-  if (!cimometV2) throw new Error('Falta configurar la conexión a cimomet-v2')
-
-  const { data: ots, error: eOts } = await cimometV2
-    .from('ots')
-    .select('id, numero, proyecto:proyectos(nombre, cliente:clientes(nombre))')
-    .eq('archivada', false)
-    .eq('horas_archivada', false)
-  if (eOts) throw eOts
-
-  const ids = (ots || []).map((o) => o.id)
-  if (!ids.length) return { ots: [], presupuestadas: [], realizadas: [] }
-
-  const [pres, real] = await Promise.all([
-    cimometV2.from('horas_presupuestadas').select('ot_id,nombre,hs_cot,hs_manual,orden').in('ot_id', ids),
-    cimometV2.from('horas_realizadas').select('ot_id,nombre_operacion,hs_acumuladas').in('ot_id', ids),
-  ])
-  if (pres.error) throw pres.error
-  if (real.error) throw real.error
-
-  return {
-    ots: ots.map((o) => ({
-      id: o.id,
-      numero: o.numero,
-      proyecto: o.proyecto?.nombre || '',
-      cliente: o.proyecto?.cliente?.nombre || '',
-    })),
-    presupuestadas: pres.data || [],
-    realizadas: real.data || [],
-  }
 }

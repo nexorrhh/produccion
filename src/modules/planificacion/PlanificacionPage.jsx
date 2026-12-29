@@ -1,30 +1,26 @@
 import { useState } from 'react'
 import { usePlanificacionDatos } from './hooks/usePlanificacionDatos'
 import { Capacidad } from './components/Capacidad'
-import { CargaCapacidad } from './components/CargaCapacidad'
 import { Calendario } from './components/Calendario'
-import { Equivalencias } from './components/Equivalencias'
 import { HorasSinOT } from './components/HorasSinOT'
 import { Loader } from '../../app/components/Loader'
 import { Toast } from '../../app/components/Toast'
 import './planificacion.css'
 
 const TABS = [
-  { key: 'carga', label: 'Carga vs capacidad' },
   { key: 'capacidad', label: 'Capacidad' },
   { key: 'calendario', label: 'Calendario' },
-  { key: 'equivalencias', label: 'Equivalencias' },
   { key: 'sin-ot', label: 'Horas sin OT' },
 ]
 
 // Planificación de horas: capacidad proyectada por puesto y mes (jornada
-// real de cada persona según Tango, feriados, ausentismo histórico) y
-// cruce contra lo pendiente de las OTs vigentes (presupuesto de horas de
-// cimomet-v2, solo lectura). Las dos tablas de configuración propias
-// (feriados y equivalencias operación→puesto) se editan desde acá.
+// real de cada persona según Tango, feriados, ausentismo histórico). Los
+// feriados (tabla propia) se editan desde acá. Las pestañas "Carga vs
+// capacidad" y "Equivalencias" se sacaron a pedido (dic-2026); su código
+// queda en el historial de git.
 export function PlanificacionPage() {
   const datos = usePlanificacionDatos()
-  const [vista, setVista] = useState('carga')
+  const [vista, setVista] = useState('capacidad')
   const [toast, setToast] = useState(null)
 
   function mostrarToast(msg, tipo = '') {
@@ -50,21 +46,9 @@ export function PlanificacionPage() {
         <div key={vista} className="app-fade">
           {datos.errorConfig && (
             <div className="pf-error pf-aviso-config">
-              No se pudieron leer los feriados o las equivalencias ({datos.errorConfig}). ¿Ya se corrió la migración
-              0018 en Supabase? Mientras tanto se calcula sin feriados y sin equivalencias.
+              No se pudieron leer los feriados ({datos.errorConfig}). ¿Ya se corrió la migración 0018 en Supabase?
+              Mientras tanto se calcula sin feriados.
             </div>
-          )}
-          {vista === 'carga' && (
-            <CargaCapacidad
-              empleados={datos.empleados}
-              resolverJornada={datos.resolverJornada}
-              ausentismo={datos.ausentismo}
-              feriadosSet={datos.feriadosSet}
-              equivalencias={datos.equivalencias}
-              cargaOts={datos.cargaOts}
-              errorCargaOts={datos.errorCargaOts}
-              onIrAEquivalencias={() => setVista('equivalencias')}
-            />
           )}
           {vista === 'capacidad' && (
             <Capacidad
@@ -94,15 +78,6 @@ export function PlanificacionPage() {
               resolverJornada={datos.resolverJornada}
               ausentismo={datos.ausentismo}
               feriadosSet={datos.feriadosSet}
-              mostrarToast={mostrarToast}
-            />
-          )}
-          {vista === 'equivalencias' && (
-            <Equivalencias
-              equivalencias={datos.equivalencias}
-              recargarEquivalencias={datos.recargarEquivalencias}
-              cargaOts={datos.cargaOts}
-              empleados={datos.empleados}
               mostrarToast={mostrarToast}
             />
           )}
