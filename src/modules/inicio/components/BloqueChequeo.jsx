@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useConsulta } from '../hooks/useConsulta'
-import { cargarChequeos, cargarFeriados, DIAS_CHEQUEO } from '../hooks/datos'
+import { cargarChequeos, cargarExentosFichada, cargarFeriados, DIAS_CHEQUEO } from '../hooks/datos'
 import { hoyISO, ultimosDiasHabiles, fmtDia, fmtDiaCorto, fmtHora } from '../lib/fechas'
 
 const hora = (h) => (h ? String(h).slice(0, 5) : '')
@@ -10,6 +10,8 @@ const hora = (h) => (h ? String(h).slice(0, 5) : '')
 export function BloqueChequeo() {
   const chequeos = useConsulta(cargarChequeos, [])
   const feriados = useConsulta(cargarFeriados, [])
+  // Si falla, solo se pierde la aclaración de a quién no se cuenta.
+  const exentos = useConsulta(cargarExentosFichada, [])
 
   const porFecha = useMemo(() => {
     const m = new Map()
@@ -70,7 +72,7 @@ export function BloqueChequeo() {
       </div>
 
       {diaDetalle && porFecha.has(diaDetalle) ? (
-        <Detalle fecha={diaDetalle} filas={porFecha.get(diaDetalle)} esHoy={diaDetalle === hoy} />
+        <Detalle fecha={diaDetalle} filas={porFecha.get(diaDetalle)} esHoy={diaDetalle === hoy} exentos={exentos.data} />
       ) : (
         <p className="ini-gris">Todavía no hay chequeos cargados en los últimos días.</p>
       )}
@@ -98,18 +100,26 @@ function Guardado({ filas }) {
   )
 }
 
-function Detalle({ fecha, filas, esHoy }) {
+function Detalle({ fecha, filas, esHoy, exentos }) {
   const faltaron = filas.filter((f) => f.estado === 'falto').sort((a, b) => a.apellido_y_nombre.localeCompare(b.apellido_y_nombre))
   const vinieron = filas.filter((f) => f.estado === 'vino')
   const tarde = vinieron.filter((f) => f.tarde).sort((a, b) => hora(b.hora_llegada).localeCompare(hora(a.hora_llegada)))
   const noEsperados = filas.filter((f) => f.estado === 'no_corresponde' || f.estado === 'vacaciones').length
+  const motivos = [...new Set(exentos.map((e) => e.motivo).filter(Boolean))].join(', ')
 
   return (
     <div className="ini-detalle">
       <p className="ini-detalle-titulo">
-        {esHoy ? 'Hoy' : fmtDia(fecha)}: <b>{vinieron.length}</b> vinieron · <b className="ini-rojo">{faltaron.length}</b>{' '}
-        faltaron · <b>{tarde.length}</b> llegaron tarde · {noEsperados} no se esperaban (vacaciones, licencia, etc.)
+        {esHoy ? 'Hoy' : fmtDia(fecha)}, de <b>{filas.length}</b> personas: {noEsperados} no se esperaban (vacaciones,
+        licencia, etc.) y se esperaban <b>{filas.length - noEsperados}</b> → <b>{vinieron.length}</b> vinieron ·{' '}
+        <b className="ini-rojo">{faltaron.length}</b> faltaron · <b>{tarde.length}</b> llegaron tarde
       </p>
+      {exentos.length > 0 && (
+        <p className="ini-nota">
+          No se cuentan {exentos.length} persona{exentos.length === 1 ? '' : 's'} que no fichan
+          {motivos ? ` (${motivos})` : ''}: {exentos.map((e) => e.nombre).join(' · ')}.
+        </p>
+      )}
       <div className="ini-columnas">
         <div>
           <p className="ini-sub">Faltaron</p>

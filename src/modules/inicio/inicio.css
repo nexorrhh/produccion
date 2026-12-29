@@ -102,6 +102,11 @@
   font-size: 13px;
   margin: 0 0 8px;
 }
+.ini-nota {
+  font-size: 12px;
+  color: var(--text3);
+  margin: -4px 0 10px;
+}
 .ini-columnas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));

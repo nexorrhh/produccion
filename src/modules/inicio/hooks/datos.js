@@ -20,6 +20,14 @@ export async function cargarChequeos() {
   )
 }
 
+// Quienes no fichan y por eso no entran en el chequeo (hoy, Gerencia). Se edita en
+// Tablero_RRHH → Horas y Presentismo → Parametrización.
+export async function cargarExentosFichada() {
+  const { data, error } = await supabase.from('rrhh_fichadas_exentos').select('nombre,motivo').order('nombre')
+  if (error) throw error
+  return data || []
+}
+
 export async function cargarFeriados() {
   const { data, error } = await supabase.rpc('produccion_listar_feriados')
   if (error) throw error
